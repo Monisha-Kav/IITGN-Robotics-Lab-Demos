@@ -38,8 +38,8 @@ dialog{border:0;border-radius:12px;padding:0;width:min(960px,94vw);background:va
 dialog::backdrop{background:rgba(0,0,0,.7)}
 .bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
 .bar button{font:inherit;cursor:pointer;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:4px 12px}
-.stage{aspect-ratio:16/9;background:#000;display:grid;place-items:center;color:#aaa}
-.stage iframe,.stage video{width:100%;height:100%;border:0}
+.stage{aspect-ratio:16/9;max-height:80vh;background:#000;display:grid;place-items:center;color:#aaa}
+.stage iframe,.stage video{width:100%;height:100%;border:0;object-fit:contain}
 footer{text-align:center;color:var(--mute);padding:0 0 40px;font-size:.9rem}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -64,15 +64,15 @@ footer{text-align:center;color:var(--mute);padding:0 0 40px;font-size:.9rem}
    */
 const SECTIONS = [
   {id:"bimanual", name:"Bimanual manipulation", blurb:"Two arms, one task.", items:[
-    {title:"Breakfast tray robotics", video: "videos\FInal_Copy_SG-DS_Supplementary_Video.mp4"},
-    {title:"Holding a box with 2 robots using velocity control", video: "videos\VID-20261022-WA0001.mp4"},
-    {title:"Mess plate wiping", video: "https://youtu.be/yJdOkA-rUmQ"},
+    {title:"Breakfast tray robotics", video:"videos/FInal_Copy_SG-DS_Supplementary_Video.mp4"},
+    {title:"Holding a box with 2 robots using velocity control", video:"videos/VID-20261022-WA0001.mp4"},
+    {title:"Mess plate wiping", video:"https://youtu.be/yJdOkA-rUmQ"},
     {title:"Bimanual pick and place from a moving conveyor belt"},
     {title:"Ball balancing"}]},
   {id:"tactile", name:"Tactile intelligence", blurb:"Robots that learn from touch.", items:[
-    {title:"Lens fitting", video: "videos\Towards Robotic Spectacle-Lens Assembly_ Force-Verified Wedge Insertion in Delicate Assemblies_REVISED.mp4"},
+    {title:"Lens fitting", video:"videos/Towards Robotic Spectacle-Lens Assembly_ Force-Verified Wedge Insertion in Delicate Assemblies_REVISED.mp4"},
     {title:"Reconstructing a planar object using force readings"},
-    {title:"Disassembly", video: "videos\ICRA_video.mp4"},
+    {title:"Disassembly", video:"videos/ICRA_video.mp4"},
     {title:"Snap fit"},
     {title:"Unscrewing"}]}
 ];
@@ -82,7 +82,7 @@ const nav=document.getElementById("nav"),main=document.getElementById("main");
 const dlg=document.getElementById("dlg"),stage=document.getElementById("stage"),dtitle=document.getElementById("dtitle");
 
 function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.textContent=h;return e}
-const isFile=v=>/\.(mp4|webm|mov)$/i.test(v)||v.startsWith("http");
+function ytId(v){const m=v.match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(v)?v:null)}
 
 SECTIONS.forEach(s=>{
   const a=el("a",s.live?"live":"",s.name);a.href="#"+s.id;nav.appendChild(a);
@@ -93,7 +93,7 @@ SECTIONS.forEach(s=>{
   s.items.forEach(it=>{
     const c=el("button","card");c.type="button";
     const t=el("div","thumb");
-    if(it.video&&!isFile(it.video)){const i=document.createElement("img");i.loading="lazy";i.alt="";i.src="https://img.youtube.com/vi/"+it.video+"/hqdefault.jpg";i.onerror=()=>i.remove();t.appendChild(i)}
+    if(it.video&&ytId(it.video)){const i=document.createElement("img");i.loading="lazy";i.alt="";i.src="https://img.youtube.com/vi/"+ytId(it.video)+"/hqdefault.jpg";i.onerror=()=>i.remove();t.appendChild(i)}
     if(it.video){t.appendChild(el("span","play","\u25B6"))}else{t.appendChild(el("span","","Video coming soon"))}
     const m=el("div","meta");m.appendChild(el("b","",it.title));
     if(it.team)m.appendChild(el("small","",it.team));
@@ -106,8 +106,8 @@ function open(it){
   dtitle.textContent=it.title+(it.team?" \u2014 "+it.team:"");
   stage.replaceChildren();
   if(!it.video){stage.textContent="Video coming soon."}
-  else if(isFile(it.video)){const v=document.createElement("video");v.src=it.video;v.controls=true;v.autoplay=true;v.playsInline=true;stage.appendChild(v)}
-  else{const f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+it.video+"?autoplay=1&rel=0";f.allow="autoplay; encrypted-media; fullscreen";f.allowFullscreen=true;f.title=it.title;stage.appendChild(f)}
+  else if(!ytId(it.video)){const v=document.createElement("video");v.src=encodeURI(it.video);v.preload="metadata";v.controls=true;v.autoplay=true;v.playsInline=true;stage.appendChild(v)}
+  else{const f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+ytId(it.video)+"?autoplay=1&rel=0";f.allow="autoplay; encrypted-media; fullscreen";f.allowFullscreen=true;f.title=it.title;stage.appendChild(f)}
   dlg.showModal();
 }
 function shut(){dlg.close();stage.replaceChildren()}
