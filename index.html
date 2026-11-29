@@ -14,10 +14,10 @@ header>div{max-width:1200px;margin:auto}
 h1{font:800 clamp(2.2rem,6vw,4.2rem)/1 "Trebuchet MS","Segoe UI",sans-serif;letter-spacing:-.03em;margin:0 0 8px}
 header p{color:#fff;font-size:1.25rem;margin:0}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 6vw;display:flex;gap:8px;overflow-x:auto}
-nav a{white-space:nowrap;text-decoration:none;color:var(--ink);padding:6px 14px;border:1px solid var(--line);border-radius:99px;font-size:.92rem}
-nav a:hover,nav a:focus-visible{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);outline:none}
-nav a.live{background:var(--hot);color:#fff;border-color:var(--hot)}
-nav a.live:hover,nav a.live:focus-visible{background:var(--hot)}
+nav button{font:inherit;cursor:pointer;white-space:nowrap;background:var(--surface);color:var(--ink);padding:8px 20px;border:1px solid var(--line);border-radius:99px;font-size:1rem}
+nav button:hover,nav button:focus-visible{border-color:var(--accent);outline:none}
+nav button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+section[hidden]{display:none}
 main{max-width:1200px;margin:auto;padding:0 6vw 80px}
 section{padding-top:44px}
 section h2{border-bottom:3px solid var(--hot);display:inline-block;padding-bottom:4px;font-size:1.7rem;margin:0 0 4px;letter-spacing:-.02em}
@@ -69,11 +69,11 @@ const SECTIONS = [
     {title:"Breakfast tray robotics", video:"videos/FInal_Copy_SG-DS_Supplementary_Video.mp4"},
     {title:"Compliant Dual-Arm Manipulation", video:"videos/VID-20261022-WA0001.mp4"},
     {title:"Mess plate wiping", video:"https://youtu.be/yJdOkA-rUmQ"},
-    {title:"Bimanual Conveyor Pick-and-Place", video: "https://youtu.be/q44c9LjSFn4"},
+    {title:"Bimanual Conveyor Pick-and-Place", video:"https://youtu.be/q44c9LjSFn4"},
     {title:"Ball balancing"}]},
   {id:"tactile", name:"Tactile intelligence", blurb:"Projects using touch and force sensing.", items:[
     {title:"Lens fitting", video:"videos/Towards Robotic Spectacle-Lens Assembly_ Force-Verified Wedge Insertion in Delicate Assemblies_REVISED.mp4"},
-    {title:"Force-Based Planar Reconstruction", video: "videos/Samay_object_recon.mp4"},
+    {title:"Force-Based Planar Reconstruction", video:"videos/Samay_object_recon.mp4"},
     {title:"Disassembly", video:"videos/ICRA_video.mp4"},
     {title:"Snap fit"},
     {title:"Unscrewing"}]}
@@ -86,8 +86,10 @@ const dlg=document.getElementById("dlg"),stage=document.getElementById("stage"),
 function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.textContent=h;return e}
 function ytId(v){const m=v.match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(v)?v:null)}
 
+nav.setAttribute("role","tablist");
+const tabs=[],panels=[];
 SECTIONS.forEach(s=>{
-  const a=el("a",s.live?"live":"",s.name);a.href="#"+s.id;nav.appendChild(a);
+  const a=el("button","",s.name);a.type="button";a.setAttribute("role","tab");a.onclick=()=>show(s.id);nav.appendChild(a);tabs.push(a);
   const sec=el("section",s.live?"live":"");sec.id=s.id;
   const h=el("h2","",s.name);h.appendChild(el("span","count",s.items.length+" projects"));
   sec.appendChild(h);sec.appendChild(el("p","",s.blurb));
@@ -103,8 +105,14 @@ SECTIONS.forEach(s=>{
     if(it.team)m.appendChild(el("small","",it.team));
     c.append(t,m);c.onclick=()=>open(it);g.appendChild(c);
   });
-  sec.appendChild(g);main.appendChild(sec);
+  sec.appendChild(g);main.appendChild(sec);panels.push(sec);
 });
+
+function show(id){
+  SECTIONS.forEach((x,i)=>{const on=x.id===id;tabs[i].classList.toggle("on",on);tabs[i].setAttribute("aria-selected",on);panels[i].hidden=!on});
+  try{history.replaceState(null,"","#"+id)}catch(e){}
+}
+show(SECTIONS.some(x=>"#"+x.id===location.hash)?location.hash.slice(1):SECTIONS[0].id);
 
 function open(it){
   dtitle.textContent=it.title+(it.team?" \u2014 "+it.team:"");
