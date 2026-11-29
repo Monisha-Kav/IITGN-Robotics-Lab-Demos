@@ -29,7 +29,7 @@ section>p{margin:0 0 18px;color:var(--mute)}
 .card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .card:hover .play{transform:scale(1.08)}
 .thumb{aspect-ratio:16/9;background:#e8f6fc;display:grid;place-items:center;color:var(--mute);font-size:.85rem;position:relative}
-.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumb img,.thumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .play{width:46px;height:46px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;position:relative;font-size:18px;padding-left:3px}
 .meta{padding:12px 14px 14px}
 .meta b{display:block;font-size:1.05rem}
@@ -60,6 +60,7 @@ footer{text-align:center;color:var(--mute);padding:0 0 40px;font-size:.9rem}
 
 <script>
 /* ===== EDIT HERE =====
+   thumb (optional): an image path like "thumbs/pens.jpg" to use instead of the automatic thumbnail.
    video: a YouTube video ID (e.g. "dQw4w9WgXcQ")  OR  a file path like "videos/pens.mp4"  OR  "" for "coming soon".
    */
 const SECTIONS = [
@@ -93,7 +94,9 @@ SECTIONS.forEach(s=>{
   s.items.forEach(it=>{
     const c=el("button","card");c.type="button";
     const t=el("div","thumb");
-    if(it.video&&ytId(it.video)){const i=document.createElement("img");i.loading="lazy";i.alt="";i.src="https://img.youtube.com/vi/"+ytId(it.video)+"/hqdefault.jpg";i.onerror=()=>i.remove();t.appendChild(i)}
+    if(it.thumb){const i=document.createElement("img");i.loading="lazy";i.alt="";i.src=encodeURI(it.thumb);t.appendChild(i)}
+    else if(it.video&&ytId(it.video)){const i=document.createElement("img");i.loading="lazy";i.alt="";i.src="https://img.youtube.com/vi/"+ytId(it.video)+"/hqdefault.jpg";i.onerror=()=>i.remove();t.appendChild(i)}
+    else if(it.video){const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="metadata";v.src=encodeURI(it.video)+"#t=0.5";v.setAttribute("aria-hidden","true");t.appendChild(v)}
     if(it.video){t.appendChild(el("span","play","\u25B6"))}else{t.appendChild(el("span","","Video coming soon"))}
     const m=el("div","meta");m.appendChild(el("b","",it.title));
     if(it.team)m.appendChild(el("small","",it.team));
